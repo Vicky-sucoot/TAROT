@@ -162,9 +162,9 @@
     dot.className = 'offline-dot';
     retry.hidden = true; prog.hidden = true;
     if (s.status === 'ready') { dot.classList.add('ok'); txt.textContent = '已可離線使用'; }
-    else if (s.status === 'preparing' || s.status === 'checking') {
+    else if (s.status === 'preparing' || s.status === 'checking' || s.status === 'activating') {
       dot.classList.add('busy');
-      txt.textContent = s.status === 'checking' ? '正在檢查離線狀態…' : '正在準備離線使用（' + s.done + '／' + s.total + '）';
+      txt.textContent = s.status === 'checking' ? '正在檢查離線狀態…' : s.status === 'activating' ? '正在啟用離線功能…' : '正在準備離線使用（' + s.done + '／' + s.total + '）';
       prog.hidden = s.status === 'checking';
       $(ids.bar).style.width = Math.round((s.done / Math.max(1, s.total)) * 100) + '%';
     } else if (s.status === 'error') {
@@ -177,8 +177,8 @@
     renderOffline(s, { dot: 'offline-dot', text: 'offline-text', progress: 'offline-progress', bar: 'offline-bar', retry: 'btn-offline-retry' });
     renderOffline(s, { dot: 'set-offline-dot', text: 'set-offline-text', progress: 'set-offline-progress', bar: 'set-offline-bar', retry: 'set-offline-retry' });
   });
-  $('set-offline-retry').onclick = function () { OFF.verify(); };
-  $('btn-offline-retry').onclick = function () { OFF.verify(); };
+  $('set-offline-retry').onclick = function () { OFF.retry(); };
+  $('btn-offline-retry').onclick = function () { OFF.retry(); };
   OFF.onUpdate(function () { $('update-banner').hidden = false; });
   $('btn-update').onclick = function () { $('btn-update').disabled = true; OFF.applyUpdate(); };
 

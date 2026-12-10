@@ -33,7 +33,14 @@
 - **牌陣說明**：每個牌陣的設定頁都有「這個牌陣適合問什麼？」，說明適用情境與怎麼看，並附 3 個提問範例，點一下就會填入提問欄。
 - **分享預覽**：網站有 1200×630 的分享預覽圖（`icons/og-image.jpg`）和完整的 Open Graph 設定，把網址傳到 LINE 時會顯示大圖預覽。預覽圖和網址是寫死的完整網址，更換網域時要一併修改 `index.html` 的 `og:url`、`og:image`；預覽圖可用 `node tools/render-og.cjs` 重新產生。
 - **設定**：首頁右上角的齒輪進入設定頁，裡面有離線使用狀態、加入主畫面教學、介面主題、備份與還原、結果卡預設（配色、尺寸、日期）、「清除這台裝置上的所有資料」，以及隱私說明、牌義參考與版本號。首頁只保留今日指引、牌陣、常用按鈕、一行離線狀態，以及在 Safari 開啟時才出現的收合安裝教學。
-- **PWA**：包含 Manifest、主畫面圖示和 Service Worker。全部 182 個必要檔案都確認已快取後，首頁才會顯示「已可離線使用」；快取失敗時可以重試。有新版本時會提示重新載入，更新後紀錄和配色都會保留。
+- **PWA 與離線**：包含 Manifest、主畫面圖示和 Service Worker。首頁要同時符合兩個條件，才會顯示「已可離線使用」：
+  - 全部 182 個必要檔案都已在快取中；
+  - Service Worker 已啟用，並接管這個頁面。這樣一顯示，就可以立刻關掉 App、開飛航模式。
+
+  其他行為：
+  - 準備失敗時可以重試。
+  - 有新版本時會提示重新載入，更新後紀錄和設定都會保留。
+  - Service Worker 以 `updateViaCache: 'none'` 註冊，檢查更新時一定拿到最新的版本清單，不會出現「重新載入後仍是舊版」。
 - **動畫**：首頁有閃爍的星光，洗牌時牌疊會展開成扇形再收攏，翻開大阿爾克那時會有一道金光。
 - **減少動態效果**：系統開啟「減少動態效果」時，翻牌改用淡入，不做 3D 翻轉，上述動畫也會全部關閉。
 
@@ -138,6 +145,12 @@ node tests/polish.cjs
 node tests/more.cjs
 ```
 
+```bash
+node tests/offline.cjs
+```
+
+`tests/offline.cjs` 模擬全新安裝：一顯示「已可離線使用」就立刻離線、關掉再重新開啟，接著使用全部功能，並檢查離線期間沒有任何資源載入失敗。也可以對線上網站執行：`BASE=https://vicky-sucoot.github.io/TAROT/ node tests/offline.cjs`。
+
 測試會透過 `tests/helpers.cjs`，把「第一次使用的導覽」先標記為已看過，避免導覽擋住畫面；`tests/more.cjs` 則另外測試導覽本身。
 
 ### 自動測試（GitHub Actions）
@@ -145,7 +158,7 @@ node tests/more.cjs
 `.github/workflows/test.yml` 會在每次開 PR、推送到 `main`，或手動觸發時，自動執行下列檢查（只測試，不部署）：
 
 1. 重新產生牌圖與快取清單，確認提交的檔案和原始碼一致。忘了執行 `node tools/gen-cards.mjs` 或 `node tools/build-manifest.mjs` 時，這一步會失敗。
-2. 依序執行全部 9 個測試檔。
+2. 依序執行全部 10 個測試檔。
 3. 測試失敗時，會把截圖上傳到該次執行的 Artifacts，方便查看。
 
 ## 部署（HTTPS）
@@ -172,7 +185,7 @@ node tests/more.cjs
 
 ### 已實測（Chromium＋Playwright，模擬 iPhone 13 和桌面視窗）
 
-`tests/e2e.cjs` 61 項、`tests/update.cjs` 4 項、`tests/features.cjs` 約 42 項、`tests/backup.cjs` 34 項、`tests/ui.cjs` 35 項、`tests/content.cjs` 22 項、`tests/extras.cjs` 25 項、`tests/polish.cjs` 26 項、`tests/more.cjs` 31 項全部通過（其中一項只在今日的牌剛好是逆位時才會執行），涵蓋：
+`tests/e2e.cjs` 61 項、`tests/update.cjs` 4 項、`tests/features.cjs` 約 42 項、`tests/backup.cjs` 34 項、`tests/ui.cjs` 35 項、`tests/content.cjs` 22 項、`tests/extras.cjs` 25 項、`tests/polish.cjs` 26 項、`tests/more.cjs` 31 項、`tests/offline.cjs` 39 項全部通過（其中一項只在今日的牌剛好是逆位時才會執行），涵蓋：
 
 - 78 張牌圖（各自獨立）、156 筆牌義齊全且不重複
 - 首頁顯示「已可離線使用」，182 個必要檔案都在快取中

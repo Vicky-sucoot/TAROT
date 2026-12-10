@@ -48,6 +48,8 @@ jobs:
         run: node tests/polish.cjs
       - name: more
         run: node tests/more.cjs
+      - name: offline
+        run: node tests/offline.cjs
       - name: update
         run: node tests/update.cjs
       - name: Upload screenshots
